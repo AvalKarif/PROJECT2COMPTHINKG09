@@ -39,8 +39,8 @@ _|-----|_|-----|_|-----|_|-----|_|-----|_|-----|_|-----|_|-----|
 "`-0-0-'"`-0-0-'"`-0-0-'"`-0-0-'"`-0-0-'"`-0-0-'"`-0-0-'"`-0-0-' 
 
 """
-mro=False # Master rotation control
-Bn = 4 # Building number
+mro=False # Master rotation control (Controls the booking flow, cutted off if a free building is ordered)
+Bn = 2 # Building number
 Rn = 5 # Room number
 oh = 18 # Operational hours (Max 24)
 BA = [[(i+1) for i in range(Bn)],[],[],[],[],[],[(oh) for j in range(Bn)],[],[]] # Building Array
@@ -48,7 +48,7 @@ sh = 4 # Opening hour
 ch = sh+oh # Closing hour
 opt = [] # Options array 
 mo = ["January", "February", "March", "August", "May", "June", "July", "August", "September", "October", "November", "December"]
-td = "12/02/26" # Today's date
+td = "27/11/26" # Today's date
 
 def cc(): # Console clearing function
     oss = platform.system()
@@ -213,6 +213,7 @@ def dec(date):
 
 # Fully free building
 def fb(arr, num, date, hour): 
+    global mro
     vi = False
     while(vi==False): # Input loop
         cc()
@@ -227,19 +228,21 @@ def fb(arr, num, date, hour):
                 # ------------------
                 if(icc(room)=="INT" and (int(room)>0) and (int(room)<=Rn)): # Room correct input
                     name=str(input("Please type the booker's name: "))
-                    print(f"Okay Mr./Mrs./Ms. {name}, your booking has been made between {hc}-{int(hc)+hour}")
+                    print(f"Okay Mr./Mrs./Ms. {name}, your booking has been made between {hc}.00-{int(hc)+hour}.00")
                     # Input everything to building array
                     arr[2][num-1][int(room)-1].append(hc)
-                    arr[3][num-1][int(room)-1].append(hour)
+                    arr[3][num-1][int(room)-1].append(str(hour))
                     arr[4][num-1][int(room)-1].append(name)
                     arr[5][num-1][int(room)-1].append(date)
-                    arr[6][num-1]=int(arr[6][num-1])-hour
+                    if(date==td):
+                        arr[6][num-1]=int(arr[6][num-1])-hour
                     if(date not in arr[7]):
                         od(date, arr)
-                    arr[8][arr[7].index(date)][int(num)-1]="OCCUPIED"
-                    print(arr)
-                    opt.clear()
+                    if(date!=td):
+                        arr[8][arr[7].index(date)][int(num)-1]="OCCUPIED"
                     vi=True
+                    mro=False
+                    time.sleep(5)
                 elif(icc(room)=="FAIL"): # Room invalid input
                     print("Input must be a whole number!")
                     time.sleep(2)
@@ -247,6 +250,7 @@ def fb(arr, num, date, hour):
                     vi=True
                     print("Booking cancelled.")
                     time.sleep(3)
+                    mro=False
                 else: # Room out of range
                     print("Input must be in the range given!")
                     time.sleep(2)
@@ -257,7 +261,6 @@ def fb(arr, num, date, hour):
         elif(icc(hc)=="SIGINT"): # Starting hours break
             print("Booking cancelled.")
             time.sleep(2)
-            global mro
             mro=False
             vi=True
         elif(icc(hc)=="SKIP"): # Skip to the next building
@@ -272,7 +275,7 @@ def fb(arr, num, date, hour):
             time.sleep(2)
         # ------------------------------
 
-# Fully free building
+# Fully free building (After choice choosing version)
 def fbf(arr, num, date, hour): 
     vi = False
     num=int(num)
@@ -289,20 +292,22 @@ def fbf(arr, num, date, hour):
                 # ------------------
                 if(icc(room)=="INT" and (int(room)>0) and (int(room)<=Rn)): # Room correct input
                     name=str(input("Please type the booker's name: "))
-                    print(f"Okay Mr./Mrs./Ms. {name}, your booking has been made between {hc}-{int(hc)+hour}")
+                    print(f"Okay Mr./Mrs./Ms. {name}, your booking has been made between {hc}.00-{int(hc)+hour}.00")
                     # Input everything to building array
                     arr[2][num-1][int(room)-1].append(hc)
-                    arr[3][num-1][int(room)-1].append(hour)
+                    arr[3][num-1][int(room)-1].append(str(hour))
                     arr[4][num-1][int(room)-1].append(name)
                     arr[5][num-1][int(room)-1].append(date)
-                    arr[6][num-1]=int(arr[6][num-1])-hour
+                    if(date==td):
+                        arr[6][num-1]=int(arr[6][num-1])-hour
                     if(date not in arr[7]):
                         od(date, arr)
-                    arr[8][arr[7].index(date)][int(num)-1]="OCCUPIED"
-                    print(arr)
-                    opt.clear()
+                    if(date!=td):
+                        arr[8][arr[7].index(date)][int(num)-1]="OCCUPIED"
                     vi=True
-                elif(icc(room)=="FAIL"): # Room invalid input
+                    mro=False
+                    time.sleep(5)
+                elif(icc/(room)=="FAIL"): # Room invalid input
                     print("Input must be a whole number!")
                     time.sleep(2)
                 else: # Room out of range
@@ -327,23 +332,29 @@ def fbf(arr, num, date, hour):
 
 # Occupied building
 def nfb(arr, num, date, hour):
-    shp=sh
+    shp=int(sh)
+    hour=int(hour)
     for i in range(Rn):
         if not arr[2][num-1][i]: # Empty Schedule Room
-            reps=(oh%hour)
+            reps=((oh//hour))
             for k in range(reps):
                 opt[0].append(f"{num}")
-                opt[1].append(f"{Rn+1}")
+                opt[1].append(f"{i+1}")
                 opt[2].append(f"{shp}")
+                shp+=hour
+            shp=int(sh)
         else: # Non empty schedule room
             move=False
             for j in range(len(arr[5][num-1][i])):
                 if(arr[5][num-1][i][j]==date):
-                    while(shp<oh):
-                        if(shp!=arr[2][num-1][i][j]):
-                            if((shp+hour)<=arr[2][num-1][i][j]):
+                    while(shp<oh and shp<int(arr[2][num-1][i][j])):
+                        time.sleep(3)
+                        if(shp!=int(arr[2][num-1][i][j])):
+                            time.sleep(2)
+                            if((shp+hour)<=int(arr[2][num-1][i][j])):
+                                time.sleep(3)
                                 opt[0].append(f"{num}")
-                                opt[1].append(f"{Rn+1}")
+                                opt[1].append(f"{i+1}")
                                 opt[2].append(f"{shp}")
                                 shp+=hour
                             else:
@@ -351,13 +362,20 @@ def nfb(arr, num, date, hour):
                         else:
                             move=True
                         if(move==True):
-                            shp=arr[3][num-1][i][j]
+                            shp=int(arr[2][num-1][i][j])+int(arr[3][num-1][i][j])
+                            time.sleep(3)
                             move=False
-                shp=sh
+                    csg=((sh+oh)-shp)//hour
+                    for k in range(csg):
+                        opt[0].append(f"{num}")
+                        opt[1].append(f"{i+1}")
+                        opt[2].append(f"{shp}")
+                        shp+=hour
+            shp=int(sh)
 
-# Choosing an option (non free)
+# Choosing an option (non free and trigger to fbf())
 def choice(arr, date, hour,chopt):
-    if not arr[0]: # All buildings are full
+    if not chopt[0]: # All buildings are full
         cc()
         print(f"Sorry, all buildings are full at the date you chose ({ntd("f", date)})")
         time.sleep(1)
@@ -367,27 +385,34 @@ def choice(arr, date, hour,chopt):
         vav=False
         while(vav==False):
             cc()
+            time.sleep(5)
             optn=0
             for q in range(len(chopt[0])): # Printing options
                 optn=q
                 if(chopt[1][q]=="FBN"): # Free building
                     print(f"[{q+1}] Building {chopt[0][q]} (Full day)")
                 else: # Specific hour ranges.
-                    print(f"[{q+1}] Building {chopt[0][q]} | Room {chopt[1][q]} -> {chopt[2][q]}.00 - {chopt[2][q]+hour}.00")
-            cho=int(input(f"Please pick an option using the option's number. 1-{optn}: "))
+                    print(f"[{q+1}] Building {chopt[0][q]} | Room {chopt[1][q]} -> {chopt[2][q]}.00 - {int(chopt[2][q])+int(hour)}.00")
+            cho=int(input(f"Please pick an option using the option's number. 1-{optn+1}: "))
             # Input verifier
             if(icm(cho)=="INT" and (cho>0) and (cho<=optn)): 
                 if(chopt[1][cho-1]=="FBN"):
                     fbf(arr, chopt[0][cho-1], date, hour)
+                    vav=True
                 else:
                     name=str(input("Please enter the booker's name: "))
-                    print(f"Okay Mr./Mrs./Ms. {name}, your booking has been made between {chopt[2][cho-1]}-{chopt[2][cho-1]+hour}")
+                    print(f"Okay Mr./Mrs./Ms. {name}, your booking has been made between {chopt[2][cho-1]}.00-{int(chopt[2][cho-1])+int(hour)}.00")
                     # Input everything to building array
-                    arr[2][num-1][int(room)-1].append(chopt[2][cho-1])
-                    arr[3][num-1][int(room)-1].append(hour)
-                    arr[4][num-1][int(room)-1].append(name)
-                    arr[5][num-1][int(room)-1].append(date)
-                    arr[6][num-1]=int(arr[6][num-1])-hour
+                    arr[2][int(chopt[0][cho-1])][int(chopt[1][cho-1])].append(chopt[2][cho-1])
+                    arr[3][int(chopt[0][cho-1])][int(chopt[1][cho-1])].append(str(hour))
+                    arr[4][int(chopt[0][cho-1])][int(chopt[1][cho-1])].append(name)
+                    arr[5][int(chopt[0][cho-1])][int(chopt[1][cho-1])].append(date)
+                    if(date==td):
+                        arr[6][int(chopt[0][cho-1])]=int(arr[6][chopt[0][cho-1]])-hour
+                    if(date not in arr[7]):
+                        od(date, arr)
+                    if(date!=td):
+                        arr[8][arr[7].index(date)][int(chopt[0][cho-1])]="OCCUPIED"
                     vav=True
                     time.sleep(5)
             elif(icm(cho)=="FAIL"): 
@@ -403,14 +428,14 @@ def choice(arr, date, hour,chopt):
                 print("Input must be in the range given!")
                 time.sleep(2)
 
-# Building booking
+# Building booking central control
 def book(arr, num, date, hour, chopt):
     cc()
     if(date.title()=="Today"): # If the date picked is today
         date=td
-        if(arr[5][num-1]==oh): # Free building
+        if(arr[6][num-1]==oh): # Free building
             fb(arr,num,date,hour)
-        elif(hours>arr[5][num-1]): # Full building
+        elif(hour>arr[6][num-1]): # Full building
             print(f"Building {num} is full")
             if(num!=Bn):
                 print("Moving to the next building...")
@@ -447,26 +472,38 @@ while(main==True):
         print(f"We are currently closed")
         print(f"Booking and calendar feature can be used only on the opening hours between {sh}.00-{sh+oh}.00")
     print(f"Current time: {ct}.00")
-    
+    print(f"Current date: {ntd("f", td)}")
+    print(BA)
     for i in range(Bn): # Booking cleaner
         for j in range(Rn):
             for k in range(len(BA[2][i][j])):
                 if(td==(BA[5][i][j][k])):
-                    if(ct==(BA[2][i][j][k]+BA[3][i][j][k])):
-                        BA[6][i]+=BA[3][i][j][k]
-                        BA.remove(BA[2][i][j][k])
-                        BA.remove(BA[3][i][j][k])
-                        BA.remove(BA[4][i][j][k])
-                        BA.remove(BA[5][i][j][k])
+                    if(ct==((int(BA[2][i][j][k])+int(BA[3][i][j][k])))):
+                        BA[6][i]+=int(BA[3][i][j][k])
+                        BA[2][i][j].pop(k)
+                        BA[3][i][j].pop(k)
+                        BA[4][i][j].pop(k)
+                        BA[5][i][j].pop(k)
     if(td in BA[7]): # Occupied Status Cleaner After Today's Date is fulfilled
         indx=BA[7].index(td)
         BA[7].remove(td)
         BA[8].remove(BA[8][indx])
 
     # User option to choose action
-    mai=str(input("'Book' to book a schedule | 'Calendar' to view the occupied schedule | 'Quit' to quit the program | Enter to pass time: "))
-    if(mai.title()=="Book"):
-        
+    mai=""
+
+    # Controlled by open-close
+    if(opcl=="OPEN"):
+        mai=str(input("'Book' to book a schedule | 'Calendar' to view the occupied schedule | 'Quit' to quit the program | Enter to pass time: "))
+    elif(opcl=="CLOSED"):
+        input("Enter to pass time: ")
+    
+    if(mai.title()=="Quit"): # Quitting
+        print("Thank you for using the building schedule booking program!")
+        time.sleep(5)
+        main=False
+    elif(mai.title()=="Book"): # Booking 
+        cc()
         # Date input by user
         cont=True
         vdi=False
@@ -479,7 +516,7 @@ while(main==True):
                 time.sleep(3)
                 vdi=True
                 cont=False
-            elif(din=="Today"):
+            elif(din.title()=="Today"):
                 dp="Today"
                 vdi=True
             elif(dec(din)=="FAKEDATE"):
@@ -524,9 +561,60 @@ while(main==True):
                 mro=False
             if(mro==False):
                 cont=False
-    #elif(mai.title()=="Calendar"):
-     #   print(ttascii)
-      #  j
+    elif(mai.title()=="Calendar"): # Calendar
+        cc()
+        ct-=1
+        print(ttascii)
+        counter=1
+        for i in range(Bn):
+            for j in range(Rn):
+                for k in range(len(BA[2][i][j])):
+                    print(f"[{counter}]\t{BA[4][i][j][k]}\n\tBuilding {i+1} | Room {j+1}\n\t{ntd("f", BA[5][i][j][k])} | {BA[2][i][j][k]}.00-{BA[3][i][j][k]}.00")
+                    counter=+1
+        input("\nEnter to exit: ")
+    
+    # Timeflow manager
     ct+=1
+    if(ct>=sh and ct<=sh+oh):
+        opcl="OPEN"
+    else:
+        opcl="CLOSED"
     if(ct==24):
         ct=0
+        tyy=int(ntd("y", td))
+        tmm=(mo.index(ntd("m", td)))+1
+        tdd=int(ntd("d", td))
+        if(tmm==2):
+            if((tdd==28 and tyy%4!=0) or (tdd==29 and tyy%4==0)):
+                tdd="1"
+                tmm="3"
+            else:
+                tdd=str(tdd+1)
+        elif(tmm!=2):
+            if(tmm%2==0):
+                if(tdd==31):
+                    if(tmm==12):
+                        tyy=str(tyy+1)
+                        tmm="1"
+                        tdd="1"
+                    else:
+                        tmm=str(tmm+1)
+                        tdd="1"
+                else:
+                    tdd=str(tdd+1)
+            elif(tmm%2!=0):
+                if(tdd==30):
+                    tmm=str(tmm+1)
+                    tdd="1"
+                else:
+                    tdd=str(tdd+1)
+        tyy=str(tyy)
+        tmm=str(tmm)
+        tdd=str(tdd)
+        if(int(tyy)<10):
+            tyy="0"+tyy
+        if(int(tmm)<10):
+            tmm="0"+tmm
+        if(int(tdd)<10):
+            tdd="0"+tdd
+        td=f"{tdd}/{tmm}/{tyy[2]}{tyy[3]}"
