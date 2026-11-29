@@ -1,9 +1,10 @@
 # PROJECT2COMPTHINKG09
 `berkomril.py` - Farris's version, limited building and room number
 
-`main.py`- Nendra's version, unlimited building and room number
+`main.py`- Nendra's version, unlimited building and room number. Additionally, all booked schedule can be seen in the calendar feature.
 
 # `main.py` code explanation
+Skip to **Building Array Functionality Explanation** to know how the building array works.
 `main.py` is composed of 16 subprogram which will be explained below
 
 ## Console clearing function (`cc()`)
@@ -402,3 +403,51 @@ def choice(arr, date, hour,chopt):
 This is the finalization if the free building options arent utilized. User can either make a choice here or in the `fbf()` if the choice picked is a free building.
 
 ### The main function is everything under the `while(main==True):` line
+
+# Building Array Functionality Explanation
+## The `BA` Array
+```yaml
+[["1",                                      "2",                                      "3"], --> Building Number
+[["1","2","3","4","5"],                     ["1","2","3","4","5"],                    ["1","2","3","4","5"]], --> Room number
+[[["2", "15"],[],[],[],[]],                 [[],[],["7"],[],["12"]],                  [[],[],[],[],[]]], --> Starting hours
+[[["3", "1"],[],[],[],[]],                  [[],[],["5"],[],["2"]],                   [[],[],[],[],[]]], --> Hours of booking
+[[["Wang", "John"],[],[],[],[]],            [[],[],["Schon"],[],["Rivet"]],           [[],[],[],[],[]]], --> Booker names
+[[["12/10/26", "06/05/26"],[],[],[],[]],    [[],[],["13/01/27"],[],["18/03/26"]],     [[],[],[],[],[]]], --> Booking dates
+[17,                                        18,                                       18], --> Hours left for today in respective buildings
+-------------------------------------------------------------------------------------------------------------------------------------------
+["12/10/26",                    "13/01/27",                    "18/03/26"], --> Dates reserved in the future
+[["OCCUPIED","FREE","FREE"],    ["FREE","OCCUPIED","FREE"],    ["FREE","OCCUPIED","OCCUPIED"]]] --> Status of each building in the reserved dates
+```
+The BA array is the master buildings array. It is layered on the information above. Notice a barrier sitting between the 7 and 8th array. The top array works together, they track the daily changes while the bottom keeps the extra informations about the future dates.
+
+### Let's try to read the information inferred from the array layering above
+- Mr. **Wang** booked an appointment at **2 AM** for **3 hours** on **12th October 2026**, choosing **Building 1**, **room 2** as their booking. _As result, **17 hours** is left to be booked by other people in that building for today_
+- Mr **Rivet** booked an appointment at **12 PM** for **2 hours** on **18 March 2026**, choosing **Building 2**, **room 5** as their booking. _The hours left on that building remains unchanged because Mr. Rivet's booking is not for today._ Instead, the **Building 2** for the date **18 Match 2026** status is **Occupied**.
+### `What is the purpose of the 8th and 9th row? Doesn't the booking dates already verify when the booking starts?`
+It's to simplify the program on determining whether or not a building in a date picked by a new booker is free or not, since free building procedure is differentiated than non-free building.
+
+# Working flow
+## Building owner configuration
+Building owner configures the building number (`Bn`), room number (`Rn`), and today's date (`td`) by themselves in the `main.py` file directly
+## Booking flowchart
+_This flowchart is grossly underexplained. Please refer to code comments for more detailed explanations._
+```
+Booking ----> input booking date -----> input how many hours of booking -----------------------------------------> Is the building fully free? -------  
+                                                                        ^    (Building n full?)   |    NO                                             |
+                                                                        |                         |                                                   |
+                                                                        |[loop for number of Bn]  | YES                                               |
+                                                                        |                         |                                                   |
+                                                                        |                         V                                                   |
+                                                                        ------------------ Next building                                              |
+                                                                        ^                                                                             |
+                                                                        |                                     NO                                      |
+                                                                        |  nbf() (store in options array) <-------------------------------------------|
+                                                                        |      |                                                                      |
+                            [Finish] <--------- choice() <----          |      |                                      PICK                         YES|
+                                                               \        |      |          [Finish] <----- fb()<---------------------------------------|
+                                                                \       |      |                                        (Pick this building?)         |
+                                                                  \     |      /                                                                      |
+                                                                   \ _ _| _ _ /                                                                     NO|
+                                                                        |                                                                             |
+                                                                        |---------------------- Store in options (opt) as full building --------------|
+```
