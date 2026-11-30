@@ -473,7 +473,6 @@ while(main==True):
         print(f"Booking and calendar feature can be used only on the opening hours between {sh}.00-{sh+oh}.00")
     print(f"Current time: {ct}.00")
     print(f"Current date: {ntd("f", td)}")
-    print(BA)
     for i in range(Bn): # Booking cleaner
         for j in range(Rn):
             for k in range(len(BA[2][i][j])):
