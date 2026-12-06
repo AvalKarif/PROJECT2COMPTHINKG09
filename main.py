@@ -568,7 +568,7 @@ while(main==True):
         for i in range(Bn):
             for j in range(Rn):
                 for k in range(len(BA[2][i][j])):
-                    print(f"[{counter}]\t{BA[4][i][j][k]}\n\tBuilding {i+1} | Room {j+1}\n\t{ntd("f", BA[5][i][j][k])} | {BA[2][i][j][k]}.00-{BA[3][i][j][k]}.00")
+                    print(f"[{counter}]\t{BA[4][i][j][k]}\n\tBuilding {i+1} | Room {j+1}\n\t{ntd("f", BA[5][i][j][k])} | {BA[2][i][j][k]}.00-{int(BA[2][i][j][k])+int(BA[3][i][j][k])}.00")
                     counter=+1
         input("\nEnter to exit: ")
     
